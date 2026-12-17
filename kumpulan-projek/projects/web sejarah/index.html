@@ -1,0 +1,1141 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jelajah Sejarah Dunia</title>
+
+<style>
+:root {
+    color-scheme: light;
+    --ink: #172b4d;
+    --muted: #64748b;
+    --blue: #2563a6;
+    --line: #e2e8f0;
+    --surface: #ffffff;
+    --page: #f3f6fb;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    min-height: 100vh;
+    font-family: Inter, "Segoe UI", Arial, sans-serif;
+    background:
+        radial-gradient(ellipse at 10% 12%, rgba(219, 234, 254, 0.6), transparent 34rem),
+        var(--page);
+    color: var(--ink);
+}
+
+header {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    background: linear-gradient(118deg, #102a43 0%, #163b64 52%, #315c83 100%);
+    color: white;
+    padding: 66px 8% 92px;
+    border-radius: 0 0 36px 36px;
+}
+
+header::before,
+header::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+header::before {
+    width: 440px;
+    height: 440px;
+    top: -260px;
+    right: 7%;
+    box-shadow: 0 0 0 36px rgba(255, 255, 255, 0.035), 0 0 0 72px rgba(255, 255, 255, 0.025);
+}
+
+header::after {
+    width: 250px;
+    height: 250px;
+    right: 28%;
+    bottom: -205px;
+    background: rgba(255, 255, 255, 0.04);
+}
+
+.header-content {
+    max-width: 1280px;
+    margin: 0 auto;
+}
+
+.eyebrow,
+.section-kicker {
+    color: #a9d8f5;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+}
+
+.eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-bottom: 15px;
+}
+
+.eyebrow::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #f6bd60;
+    box-shadow: 0 0 0 5px rgba(246, 189, 96, 0.14);
+}
+
+header h1 {
+    max-width: 750px;
+    margin-bottom: 12px;
+    font-size: clamp(36px, 5vw, 56px);
+    font-weight: 750;
+    letter-spacing: -0.045em;
+    line-height: 1.05;
+}
+
+header p {
+    max-width: 600px;
+    color: #d3e2f0;
+    font-size: 16px;
+    line-height: 1.7;
+}
+
+.container {
+    position: relative;
+    max-width: 1328px;
+    margin: 28px auto 56px;
+    padding: 0 28px;
+}
+
+.section-title {
+    margin: 0 0 20px;
+    padding-left: 4px;
+}
+
+.section-kicker {
+    margin-bottom: 8px;
+    color: #507da5;
+}
+
+.section-title h2 {
+    margin-bottom: 7px;
+    color: var(--ink);
+    font-size: clamp(25px, 3vw, 32px);
+    letter-spacing: -0.035em;
+}
+
+.section-title p {
+    color: var(--muted);
+    line-height: 1.65;
+}
+
+.map-box {
+    overflow: hidden;
+    margin-bottom: 22px;
+    padding: 22px;
+    border: 1px solid rgba(226, 232, 240, 0.9);
+    border-radius: 24px;
+    background: var(--surface);
+    box-shadow: 0 18px 48px rgba(23, 43, 77, 0.08), 0 2px 6px rgba(23, 43, 77, 0.035);
+}
+
+.map-stage {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid #d5e8f5;
+    border-radius: 18px;
+    background:
+        radial-gradient(ellipse at 50% 45%, rgba(255, 255, 255, 0.48), transparent 62%),
+        linear-gradient(145deg, #e5f4fb, #cce8f4);
+    aspect-ratio: 2 / 1;
+}
+
+.map {
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: default;
+}
+
+.map.is-zoomed {
+    cursor: grab;
+    touch-action: none;
+}
+
+.map.is-panning {
+    cursor: grabbing;
+}
+
+.map-zoom-controls {
+    position: absolute;
+    z-index: 1;
+    top: 14px;
+    right: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 6px;
+    border: 1px solid rgba(205, 221, 233, 0.9);
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.92);
+    box-shadow: 0 5px 16px rgba(23, 43, 77, 0.13);
+    backdrop-filter: blur(8px);
+}
+
+.map-zoom-controls button {
+    display: grid;
+    width: 38px;
+    height: 38px;
+    place-items: center;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: #315779;
+    font: inherit;
+    font-size: 23px;
+    line-height: 1;
+    cursor: pointer;
+    transition: background 0.16s ease, color 0.16s ease;
+}
+
+.map-zoom-controls button:hover:not(:disabled),
+.map-zoom-controls button:focus-visible {
+    outline: none;
+    background: #e8f3fa;
+    color: #174a75;
+}
+
+.map-zoom-controls button:disabled {
+    color: #aab8c6;
+    cursor: not-allowed;
+}
+
+.map-zoom-controls .zoom-reset {
+    height: 30px;
+    border-top: 1px solid #e4edf4;
+    border-radius: 0 0 8px 8px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.country {
+    fill: var(--country-fill, #79b4d9);
+    stroke: white;
+    stroke-width: 0.75;
+    vector-effect: non-scaling-stroke;
+    cursor: pointer;
+    transition: fill 0.18s ease, stroke 0.18s ease;
+}
+
+.country:hover,
+.country:focus {
+    fill: #f0ad55;
+    outline: none;
+}
+
+.country.active {
+    fill: #e89a3c;
+    stroke: #fff7ed;
+    stroke-width: 1.5;
+}
+
+.map-controls {
+    margin: 0 auto 18px;
+    max-width: 820px;
+}
+
+.map-controls label {
+    display: block;
+    margin-bottom: 9px;
+    color: #334e68;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.search-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.search-row input {
+    flex: 1;
+    min-width: 0;
+    padding: 14px 20px;
+    border: 1px solid #d7e1eb;
+    border-radius: 999px;
+    background: #fbfdff;
+    color: var(--ink);
+    font: inherit;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+}
+
+.search-row input::placeholder {
+    color: #94a3b8;
+}
+
+.search-row input:focus {
+    outline: none;
+    border-color: #5593c4;
+    background: white;
+    box-shadow: 0 0 0 4px rgba(85, 147, 196, 0.14);
+}
+
+.search-row button {
+    display: grid;
+    flex: 0 0 54px;
+    width: 54px;
+    height: 54px;
+    place-items: center;
+    border: 0;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #2563a6, #174a75);
+    color: white;
+    padding: 0;
+    cursor: pointer;
+    box-shadow: 0 6px 14px rgba(23, 74, 117, 0.18);
+    transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+}
+
+.search-row button svg {
+    width: 22px;
+    height: 22px;
+}
+
+.search-row button:focus-visible {
+    outline: 3px solid #93c5fd;
+    outline-offset: 3px;
+}
+
+.search-row button:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 9px 18px rgba(23, 74, 117, 0.22);
+    filter: brightness(1.06);
+}
+
+.search-row button:active {
+    transform: translateY(0);
+}
+
+.map-note,
+.source-note {
+    color: #718198;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.map-note {
+    max-width: 850px;
+    margin: 13px auto 1px;
+    text-align: center;
+}
+
+.instruction {
+    text-align: center;
+    color: #64748b;
+    margin-top: 10px;
+    font-size: 14px;
+}
+
+.history-card {
+    min-height: 220px;
+    padding: clamp(22px, 4vw, 36px);
+    scroll-margin-top: 24px;
+    border: 1px solid rgba(226, 232, 240, 0.9);
+    border-radius: 24px;
+    background: var(--surface);
+    box-shadow: 0 18px 48px rgba(23, 43, 77, 0.07), 0 2px 6px rgba(23, 43, 77, 0.03);
+}
+
+.history-card h2 {
+    margin-bottom: 10px;
+    color: var(--ink);
+    font-size: clamp(25px, 3vw, 32px);
+    letter-spacing: -0.035em;
+}
+
+.history-card p {
+    max-width: 900px;
+    color: #56677f;
+    line-height: 1.8;
+    margin-bottom: 15px;
+}
+
+.history-card h3 {
+    margin: 24px 0 12px;
+    color: #274563;
+    font-size: 18px;
+}
+
+.history-list-container {
+    padding: 14px;
+    border: 1px solid #e4edf4;
+    border-radius: 18px;
+    background: #f7fafc;
+}
+
+.history-list-container[hidden] {
+    display: none;
+}
+
+.history-card ul {
+    padding-left: 20px;
+    line-height: 1.6;
+    color: #475569;
+}
+
+.history-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+    gap: 9px;
+    list-style: none;
+    padding: 0 !important;
+}
+
+.history-list button {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 54px;
+    text-align: left;
+    padding: 12px 15px;
+    border: 1px solid #e1e9f1;
+    border-radius: 13px;
+    background: linear-gradient(145deg, #fff, #f8fbfe);
+    color: #315779;
+    font: inherit;
+    cursor: pointer;
+    transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+}
+
+.history-list button:hover,
+.history-list button:focus {
+    transform: translateY(-2px);
+    outline: none;
+    border-color: #9dc6e3;
+    background: #f0f8fd;
+    box-shadow: 0 8px 18px rgba(49, 87, 121, 0.08);
+}
+
+.source-note a {
+    color: #1f6599;
+    font-weight: 600;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+}
+
+.status-message {
+    color: var(--muted);
+    line-height: 1.6;
+}
+
+.badge {
+    display: inline-block;
+    margin-bottom: 14px;
+    padding: 7px 11px;
+    border: 1px solid #d6e8f5;
+    border-radius: 999px;
+    background: #eff7fc;
+    color: #386d93;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+footer {
+    background: #102a43;
+    color: #d7e2ee;
+    text-align: center;
+    padding: 26px 20px;
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+footer a {
+    color: #b7dbf2;
+    text-underline-offset: 3px;
+}
+
+@media(max-width:800px) {
+    header {
+        padding: 54px 7% 76px;
+    }
+
+    .container {
+        padding: 0 20px;
+    }
+
+    .map-box {
+        padding: 16px;
+        border-radius: 20px;
+    }
+
+    .history-card {
+        border-radius: 20px;
+    }
+}
+
+@media(max-width:600px) {
+    header {
+        padding: 42px 22px 64px;
+        border-radius: 0 0 26px 26px;
+    }
+
+    header h1 {
+        font-size: 38px;
+    }
+
+    header p {
+        font-size: 14px;
+    }
+
+    .container {
+        margin-top: -26px;
+        padding: 0 14px;
+    }
+
+    .section-title {
+        padding: 0 4px;
+    }
+
+    .history-card {
+        padding: 22px 18px;
+        border-radius: 18px;
+    }
+
+    .map-box {
+        padding: 11px;
+        border-radius: 18px;
+    }
+
+    .map-stage {
+        border-radius: 12px;
+    }
+
+    .search-row {
+        gap: 7px;
+    }
+
+    .search-row input {
+        padding: 12px 16px;
+        font-size: 14px;
+    }
+
+    .search-row button {
+        flex-basis: 48px;
+        width: 48px;
+        height: 48px;
+    }
+
+    .map-note {
+        font-size: 11px;
+    }
+
+    .history-list {
+        grid-template-columns: 1fr;
+    }
+
+    footer {
+        padding: 22px 16px;
+    }
+}
+
+@media(prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="header-content">
+        <h1>World History</h1>
+        <p>Explore countries, discover stories from the past, and uncover events that shaped the world.</p>
+    </div>
+</header>
+
+<div class="container">
+
+    <div class="section-title">
+        <p class="section-kicker">Start Your Journey</p>
+        <h2>World History Map</h2>
+        <p>Explore country borders around the world and dive into historical topics for each country.</p>
+    </div>
+
+    <div class="map-box">
+        <div class="map-controls">
+            <label for="country-search">Search countries or regions</label>
+            <div class="search-row">
+                <input id="country-search" list="country-options" placeholder="Type country name..." autocomplete="off">
+                <datalist id="country-options"></datalist>
+                <button id="country-search-button" type="button" aria-label="Search countries or regions" title="Search countries or regions">
+                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+                        <circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" stroke-width="2"/>
+                        <path d="m16 16 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <div class="map-stage">
+            <div class="map-zoom-controls" role="group" aria-label="Kontrol zoom peta">
+                <button id="zoom-in" type="button" aria-label="Perbesar peta" title="Perbesar">+</button>
+                <button id="zoom-out" type="button" aria-label="Perkecil peta" title="Perkecil">&minus;</button>
+                <button id="zoom-reset" class="zoom-reset" type="button" aria-label="Reset zoom" title="Reset zoom" disabled>Reset</button>
+            </div>
+            <svg id="world-map" class="map" viewBox="0 0 1000 500" role="img" aria-label="Peta dunia dengan batas negara"></svg>
+        </div>
+        <p class="map-note">Gunakan tombol +/− atau scroll untuk zoom. Seret peta saat diperbesar; klik negara untuk melihat sejarahnya.</p>
+
+    </div>
+
+    <!-- Informasi sejarah -->
+    <div class="history-card" id="history">
+        <span class="badge" id="country-continent">PETA SEJARAH DUNIA</span>
+        <h2 id="country-title">Pilih negara</h2>
+        <p id="country-intro" class="status-message">Pilih negara pada peta untuk memuat topik sejarah dan uraian dari Wikipedia.</p>
+        <p id="history-status" class="status-message" role="status" aria-live="polite"></p>
+        <h3 id="history-heading" hidden>Topik sejarah</h3>
+        <div id="history-list-container" class="history-list-container" hidden>
+            <ul id="history-list" class="history-list"></ul>
+        </div>
+    </div>
+
+</div>
+
+<footer>
+    © 2026 Jelajah Sejarah Dunia |
+    Peta: <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener noreferrer">Natural Earth (domain publik)</a> |
+    Konten: Wikipedia, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>
+</footer>
+
+<script src="world-map.js"></script>
+<script>
+const mapElement = document.getElementById("world-map");
+const countrySearch = document.getElementById("country-search");
+const countryOptions = document.getElementById("country-options");
+const historyListContainer = document.getElementById("history-list-container");
+const historyList = document.getElementById("history-list");
+const historyStatus = document.getElementById("history-status");
+const historyCard = document.getElementById("history");
+const zoomInButton = document.getElementById("zoom-in");
+const zoomOutButton = document.getElementById("zoom-out");
+const zoomResetButton = document.getElementById("zoom-reset");
+const countryLabelOverrides = {
+    AFG: "Afganistan",
+    ALB: "Albania",
+    ARE: "Uni Emirat Arab",
+    ARG: "Argentina",
+    AUS: "Australia",
+    AUT: "Austria",
+    BGD: "Bangladesh",
+    BEL: "Belgia",
+    BRA: "Brasil",
+    CAN: "Kanada",
+    CHE: "Swiss",
+    CHL: "Cile",
+    CHN: "Tiongkok",
+    CIV: "Pantai Gading",
+    CZE: "Ceko",
+    DEU: "Jerman",
+    DNK: "Denmark",
+    EGY: "Mesir",
+    ESP: "Spanyol",
+    FIN: "Finlandia",
+    GBR: "Britania Raya",
+    GRC: "Yunani",
+    HRV: "Kroasia",
+    IND: "India",
+    IRN: "Iran",
+    IRQ: "Irak",
+    ITA: "Italia",
+    JPN: "Jepang",
+    KOR: "Korea Selatan",
+    MEX: "Meksiko",
+    MMR: "Myanmar",
+    NLD: "Belanda",
+    NOR: "Norwegia",
+    NZL: "Selandia Baru",
+    PAK: "Pakistan",
+    PHL: "Filipina",
+    POL: "Polandia",
+    PRK: "Korea Utara",
+    PRT: "Portugal",
+    RUS: "Rusia",
+    SAU: "Arab Saudi",
+    SWE: "Swedia",
+    SYR: "Suriah",
+    THA: "Thailand",
+    TUR: "Türkiye",
+    TWN: "Taiwan",
+    UKR: "Ukraina",
+    USA: "Amerika Serikat",
+    VNM: "Vietnam",
+    ZAF: "Afrika Selatan"
+};
+const continentLabels = {
+    Africa: "Afrika",
+    Antarctica: "Antarktika",
+    Asia: "Asia",
+    Europe: "Eropa",
+    "North America": "Amerika Utara",
+    Oceania: "Oseania",
+    "South America": "Amerika Selatan"
+};
+const countryColorPalettes = {
+    Africa: ["#e6a15c", "#e9b875", "#d98d61", "#f0c77e"],
+    Antarctica: ["#aebed0", "#c1cbd8", "#9eafc4", "#d1d9e2"],
+    Asia: ["#64a8c4", "#75b5a2", "#79b9d1", "#8abeb8"],
+    Europe: ["#918ac2", "#a39bcf", "#8099c4", "#b28eb9"],
+    "North America": ["#5d9dcb", "#70b0c1", "#709fc4", "#82b5ce"],
+    Oceania: ["#df8b74", "#dba36d", "#e6a184", "#c78caf"],
+    "South America": ["#65a982", "#7bb48c", "#8ebd76", "#5a9e8d"]
+};
+const regionNames = typeof Intl.DisplayNames === "function"
+    ? new Intl.DisplayNames(["id"], { type: "region" })
+    : null;
+const countries = Array.isArray(window.worldCountries) ? window.worldCountries : [];
+const sovereignCountryIso2 = new Map(countries
+    .filter(country => country.name === country.sovereign && /^[A-Z]{2}$/.test(country.iso2))
+    .map(country => [country.sovereign, country.iso2]));
+const countryLabels = new Map();
+let activeCountryController;
+let currentCountryRequest = 0;
+const initialMapView = { x: 0, y: 0, width: 1000, height: 500 };
+const maxMapZoom = 8;
+let mapView = { ...initialMapView };
+let panStart = null;
+let suppressMapClick = false;
+
+function getCountryLabel(country) {
+    if (country.sovereign && country.name !== country.sovereign &&
+        sovereignCountryIso2.get(country.sovereign) === country.iso2) {
+        return country.name;
+    }
+    if (countryLabelOverrides[country.iso]) return countryLabelOverrides[country.iso];
+    if (regionNames && /^[A-Z]{2}$/.test(country.iso2)) {
+        const localizedName = regionNames.of(country.iso2);
+        if (localizedName && localizedName !== country.iso2) return localizedName;
+    }
+    return country.name;
+}
+
+function getCountryFill(country) {
+    const palette = countryColorPalettes[country.continent] || countryColorPalettes.Asia;
+    const key = country.iso || country.id;
+    let hash = 0;
+    for (let index = 0; index < key.length; index++) {
+        hash = (hash * 31 + key.charCodeAt(index)) >>> 0;
+    }
+    return palette[hash % palette.length];
+}
+
+function updateMapView() {
+    const maxX = initialMapView.width - mapView.width;
+    const maxY = initialMapView.height - mapView.height;
+    mapView.x = Math.min(maxX, Math.max(0, mapView.x));
+    mapView.y = Math.min(maxY, Math.max(0, mapView.y));
+    mapElement.setAttribute("viewBox", `${mapView.x} ${mapView.y} ${mapView.width} ${mapView.height}`);
+
+    const isZoomed = mapView.width < initialMapView.width;
+    mapElement.classList.toggle("is-zoomed", isZoomed);
+    zoomInButton.disabled = mapView.width <= initialMapView.width / maxMapZoom;
+    zoomOutButton.disabled = !isZoomed;
+    zoomResetButton.disabled = !isZoomed;
+}
+
+function zoomMap(factor, focusPoint) {
+    const nextWidth = Math.min(
+        initialMapView.width,
+        Math.max(initialMapView.width / maxMapZoom, mapView.width / factor)
+    );
+    const scale = nextWidth / mapView.width;
+    const focusX = focusPoint ? focusPoint.x : mapView.x + mapView.width / 2;
+    const focusY = focusPoint ? focusPoint.y : mapView.y + mapView.height / 2;
+
+    mapView.x = focusX - (focusX - mapView.x) * scale;
+    mapView.y = focusY - (focusY - mapView.y) * scale;
+    mapView.width = nextWidth;
+    mapView.height = nextWidth / 2;
+    updateMapView();
+}
+
+function getMapPoint(event) {
+    const matrix = mapElement.getScreenCTM();
+    if (!matrix) return null;
+    const point = mapElement.createSVGPoint();
+    point.x = event.clientX;
+    point.y = event.clientY;
+    const mapPoint = point.matrixTransform(matrix.inverse());
+    return { x: mapPoint.x, y: mapPoint.y };
+}
+
+function finishMapPan(event) {
+    if (!panStart || event.pointerId !== panStart.pointerId) return;
+    const didPan = panStart.moved;
+    panStart = null;
+    mapElement.classList.remove("is-panning");
+    if (mapElement.hasPointerCapture(event.pointerId)) {
+        mapElement.releasePointerCapture(event.pointerId);
+    }
+    if (didPan) suppressMapClick = true;
+}
+
+function setStatus(message) {
+    historyStatus.textContent = message;
+}
+
+function renderCountryMap() {
+    if (!countries.length) {
+        setStatus("Data peta gagal dimuat. Pastikan world-map.js berada di folder yang sama dengan index.html.");
+        return;
+    }
+
+    const labelCounts = new Map();
+    countries.forEach(country => {
+        const label = getCountryLabel(country);
+        labelCounts.set(label, (labelCounts.get(label) || 0) + 1);
+    });
+
+    const fragment = document.createDocumentFragment();
+    const svgNamespace = "http://www.w3.org/2000/svg";
+    countries.forEach(country => {
+        const label = getCountryLabel(country);
+        const uniqueLabel = labelCounts.get(label) > 1 ? `${label} (${country.id})` : label;
+        countryLabels.set(uniqueLabel.toLocaleLowerCase("id"), country);
+
+        const option = document.createElement("option");
+        option.value = uniqueLabel;
+        countryOptions.appendChild(option);
+
+        const path = document.createElementNS(svgNamespace, "path");
+        path.setAttribute("class", "country");
+        path.setAttribute("d", country.path);
+        path.style.setProperty("--country-fill", getCountryFill(country));
+        path.setAttribute("fill-rule", "evenodd");
+        path.setAttribute("data-country", country.id);
+        path.setAttribute("tabindex", "0");
+        path.setAttribute("role", "button");
+        path.setAttribute("aria-label", `Lihat sejarah ${label}`);
+        path.setAttribute("title", label);
+
+        const title = document.createElementNS(svgNamespace, "title");
+        title.textContent = label;
+        path.appendChild(title);
+        fragment.appendChild(path);
+    });
+
+    mapElement.appendChild(fragment);
+    setStatus("");
+}
+
+function getCountryFromSearch(value) {
+    const query = value.trim().toLocaleLowerCase("id");
+    if (!query) return null;
+    if (countryLabels.has(query)) return countryLabels.get(query);
+    return countries.find(country =>
+        country.id.toLocaleLowerCase("id") === query ||
+        country.name.toLocaleLowerCase("id") === query ||
+        getCountryLabel(country).toLocaleLowerCase("id") === query
+    ) || null;
+}
+
+function normalizeTitle(value) {
+    return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("id");
+}
+
+function wikipediaApiUrl(language, params) {
+    const url = new URL(`https://${language}.wikipedia.org/w/api.php`);
+    Object.entries({ ...params, format: "json", origin: "*" }).forEach(([key, value]) => {
+        url.searchParams.set(key, value);
+    });
+    return url;
+}
+
+async function requestWikipedia(language, params, signal) {
+    const response = await fetch(wikipediaApiUrl(language, params), { signal });
+    if (!response.ok) throw new Error(`Wikipedia merespons dengan status ${response.status}.`);
+    const data = await response.json();
+    if (data.error) throw new Error(data.error.info || "Wikipedia tidak dapat menemukan artikel.");
+    return data;
+}
+
+async function searchWikipedia(language, query, signal) {
+    const data = await requestWikipedia(language, {
+        action: "query",
+        list: "search",
+        srsearch: query,
+        srlimit: "8"
+    }, signal);
+    return data.query && data.query.search ? data.query.search : [];
+}
+
+async function findHistoryArticle(country, signal) {
+    const searchNames = [...new Set([getCountryLabel(country), country.name])];
+    for (const searchName of searchNames) {
+        const localizedResults = await searchWikipedia("id", `Sejarah ${searchName}`, signal);
+        const localizedArticle = localizedResults.find(result =>
+            normalizeTitle(result.title).includes("sejarah")
+        );
+        if (localizedArticle) {
+            return { language: "id", title: localizedArticle.title, dedicated: true };
+        }
+
+        const englishResults = await searchWikipedia("en", `History of ${searchName}`, signal);
+        const englishArticle = englishResults.find(result =>
+            normalizeTitle(result.title).includes("history")
+        );
+        if (englishArticle) {
+            return { language: "en", title: englishArticle.title, dedicated: true };
+        }
+    }
+
+    for (const language of ["id", "en"]) {
+        const name = searchNames[0];
+        const results = await searchWikipedia(language, name, signal);
+        if (results.length) return { language, title: results[0].title, dedicated: false };
+    }
+    throw new Error("Artikel negara atau wilayah ini tidak ditemukan.");
+}
+
+function isNonHistorySection(section) {
+    return /^(references?|notes?( and references)?|footnotes?|further reading|external links|see also|bibliography|sources?|works cited|references and notes|catatan( kaki)?|referensi|bibliografi|daftar isi|daftar pustaka|pranala luar|lihat pula|sumber( dan bacaan lebih lanjut)?|bacaan lebih lanjut)$/i
+        .test(section.line.trim());
+}
+
+function selectHistorySections(sections, dedicated) {
+    const usefulSections = sections.filter(section =>
+        section.index !== "0" && !isNonHistorySection(section)
+    );
+    if (dedicated) {
+        return usefulSections
+            .filter(section => Number(section.level) <= 3)
+            .slice(0, 30);
+    }
+
+    const historySection = usefulSections.find(section =>
+        /history|sejarah/i.test(section.line)
+    );
+    if (historySection) {
+        const childSections = usefulSections.filter(section =>
+            section.index.startsWith(`${historySection.index}.`)
+        );
+        return childSections.length ? childSections : [historySection];
+    }
+    return [];
+}
+
+function setArticleLink(container, title, language, anchor) {
+    const link = document.createElement("a");
+    const pagePath = title.replace(/ /g, "_").split("/").map(encodeURIComponent).join("/");
+    link.href = `https://${language}.wikipedia.org/wiki/${pagePath}${anchor ? `#${encodeURIComponent(anchor)}` : ""}`;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.textContent = "Buka sumber Wikipedia";
+    container.appendChild(link);
+}
+
+function navigateToHistoryPage(country, article, section) {
+    const parameters = new URLSearchParams({
+        country: getCountryLabel(country),
+        language: article.language,
+        page: article.title,
+        section: section.index,
+        title: section.line,
+        anchor: section.anchor || ""
+    });
+    window.location.href = `history.html?${parameters.toString()}`;
+}
+
+async function showCountry(country) {
+    if (activeCountryController) activeCountryController.abort();
+    activeCountryController = new AbortController();
+    const signal = activeCountryController.signal;
+    const requestId = ++currentCountryRequest;
+
+    document.querySelectorAll(".country.active").forEach(path => path.classList.remove("active"));
+    document.querySelectorAll(".country").forEach(path => {
+        if (path.getAttribute("data-country") === country.id) path.classList.add("active");
+    });
+
+    document.getElementById("country-title").textContent = getCountryLabel(country);
+    document.getElementById("country-continent").textContent =
+        continentLabels[country.continent] || country.continent;
+    document.getElementById("country-intro").textContent =
+        `Memuat topik sejarah untuk ${getCountryLabel(country)} dari Wikipedia...`;
+    document.getElementById("history-heading").hidden = true;
+    historyListContainer.hidden = true;
+    historyList.replaceChildren();
+    setStatus("Menghubungi Wikipedia untuk mencari artikel sejarah...");
+    historyCard.scrollIntoView({
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+        block: "start"
+    });
+
+    try {
+        const article = await findHistoryArticle(country, signal);
+        const data = await requestWikipedia(article.language, {
+            action: "parse",
+            page: article.title,
+            prop: "sections",
+            formatversion: "2"
+        }, signal);
+        if (requestId !== currentCountryRequest) return;
+
+        const sections = selectHistorySections(data.parse.sections || [], article.dedicated);
+        document.getElementById("country-intro").textContent = article.dedicated
+            ? `Topik berikut diambil dari artikel sejarah ${getCountryLabel(country)}.`
+            : `Artikel sejarah khusus tidak ditemukan. Topik berikut diambil dari artikel ${getCountryLabel(country)}.`;
+
+        if (!sections.length) {
+            setStatus("Artikel ditemukan, tetapi tidak memiliki bagian sejarah yang dapat ditampilkan.");
+            const source = document.createElement("p");
+            setArticleLink(source, article.title, article.language);
+            historyList.appendChild(source);
+            historyListContainer.hidden = false;
+            return;
+        }
+
+        document.getElementById("history-heading").hidden = false;
+        sections.forEach(section => {
+            const item = document.createElement("li");
+            const button = document.createElement("button");
+            button.type = "button";
+            button.textContent = section.line;
+            button.addEventListener("click", () => navigateToHistoryPage(country, article, section));
+            item.appendChild(button);
+            historyList.appendChild(item);
+        });
+        historyListContainer.hidden = false;
+        setStatus(`${sections.length} topik sejarah tersedia. Klik salah satu topik untuk membaca uraiannya.`);
+    } catch (error) {
+        if (error.name === "AbortError" || requestId !== currentCountryRequest) return;
+        setStatus(`Sejarah gagal dimuat: ${error.message}`);
+        const searchLink = document.createElement("a");
+        searchLink.href = `https://id.wikipedia.org/w/index.php?search=${encodeURIComponent(`Sejarah ${getCountryLabel(country)}`)}`;
+        searchLink.target = "_blank";
+        searchLink.rel = "noopener noreferrer";
+        searchLink.textContent = "Cari sejarah negara ini di Wikipedia";
+        historyList.appendChild(searchLink);
+        historyListContainer.hidden = false;
+    }
+}
+
+function selectCountryFromSearch() {
+    const country = getCountryFromSearch(countrySearch.value);
+    if (!country) {
+        setStatus("Negara tidak ditemukan. Pilih nama dari saran pencarian atau klik peta.");
+        return;
+    }
+    countrySearch.value = getCountryLabel(country);
+    showCountry(country);
+}
+
+zoomInButton.addEventListener("click", () => zoomMap(1.5));
+zoomOutButton.addEventListener("click", () => zoomMap(1 / 1.5));
+zoomResetButton.addEventListener("click", () => {
+    mapView = { ...initialMapView };
+    updateMapView();
+});
+
+mapElement.addEventListener("wheel", event => {
+    event.preventDefault();
+    const point = getMapPoint(event);
+    zoomMap(event.deltaY < 0 ? 1.2 : 1 / 1.2, point);
+}, { passive: false });
+
+mapElement.addEventListener("pointerdown", event => {
+    suppressMapClick = false;
+    if (mapView.width >= initialMapView.width || event.button !== 0) return;
+    panStart = {
+        pointerId: event.pointerId,
+        clientX: event.clientX,
+        clientY: event.clientY,
+        viewX: mapView.x,
+        viewY: mapView.y,
+        viewWidth: mapView.width,
+        viewHeight: mapView.height,
+        moved: false
+    };
+    mapElement.setPointerCapture(event.pointerId);
+});
+
+mapElement.addEventListener("pointermove", event => {
+    if (!panStart || event.pointerId !== panStart.pointerId) return;
+    const rect = mapElement.getBoundingClientRect();
+    const deltaX = (event.clientX - panStart.clientX) * panStart.viewWidth / rect.width;
+    const deltaY = (event.clientY - panStart.clientY) * panStart.viewHeight / rect.height;
+    if (!panStart.moved && Math.hypot(deltaX, deltaY) < 3) return;
+
+    panStart.moved = true;
+    mapElement.classList.add("is-panning");
+    mapView.x = panStart.viewX - deltaX;
+    mapView.y = panStart.viewY - deltaY;
+    updateMapView();
+});
+
+mapElement.addEventListener("pointerup", finishMapPan);
+mapElement.addEventListener("pointercancel", finishMapPan);
+
+mapElement.addEventListener("click", event => {
+    if (suppressMapClick && event.detail > 0) {
+        suppressMapClick = false;
+        return;
+    }
+    const path = event.target.closest(".country");
+    if (!path) return;
+    const country = countries.find(item => item.id === path.getAttribute("data-country"));
+    if (!country) return;
+    countrySearch.value = getCountryLabel(country);
+    showCountry(country);
+});
+
+mapElement.addEventListener("keydown", event => {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    const path = event.target.closest(".country");
+    if (!path) return;
+    event.preventDefault();
+    const country = countries.find(item => item.id === path.getAttribute("data-country"));
+    if (!country) return;
+    countrySearch.value = getCountryLabel(country);
+    showCountry(country);
+});
+
+document.getElementById("country-search-button").addEventListener("click", selectCountryFromSearch);
+countrySearch.addEventListener("keydown", event => {
+    if (event.key === "Enter") selectCountryFromSearch();
+});
+
+updateMapView();
+renderCountryMap();
+</script>
+</body>
+</html>

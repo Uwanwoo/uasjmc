@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Teka-Teki Silang 25×25</title>
+<style>
+/* VARIABEL WARNA UNTUK TEMA TERANG (DEFAULT) */
+:root {
+    --bg: #f4f6fa;
+    --fg: #202938;
+    --mut: #687386;
+    --cell: #fff;
+    --hl: #eaf1ff;
+    --sel: #f4c542;
+    --bad: #dc5555;
+    --ok: #239b68;
+    --s: 36px;
+    --block: #263246;
+    --grid-bg: #d8dee8;
+    --btn-bg: #fff;
+    --btn-fg: #243247;
+    --btn-border: #d5dce7;
+    --btn-hover: #edf3ff;
+    --btn-hover-border: #a9bee8;
+    --list-hover: #e9eef7;
+    --list-on: #e4edff;
+    --list-on-fg: #1e3a67;
+    --border-subtle: #dce3ed;
+    --shadow: rgba(26,39,61,.05);
+    --cur-bg: #fff;
+    --cur-border: #dce3ed;
+    --cur-fg: #26364d;
+    --modal-bg: rgba(25,35,52,.48);
+    --modal-content-bg: #fff;
+    --text-in-cell: #202938;
+}
+
+/* VARIABEL WARNA UNTUK TEMA GELAP */
+body.dark-theme {
+    --bg: #0f172a;
+    --fg: #e2e8f0;
+    --mut: #94a3b8;
+    --cell: #e2e8f0;
+    --hl: #334155;
+    --sel: #f4c542;
+    --bad: #ef4444;
+    --ok: #10b981;
+    --block: #000000;
+    --grid-bg: #000000;
+    --btn-bg: #1e293b;
+    --btn-fg: #e2e8f0;
+    --btn-border: #334155;
+    --btn-hover: #334155;
+    --btn-hover-border: #475569;
+    --list-hover: #1e293b;
+    --list-on: #334155;
+    --list-on-fg: #f8fafc;
+    --border-subtle: #334155;
+    --shadow: rgba(0,0,0,.5);
+    --cur-bg: #1e293b;
+    --cur-border: #334155;
+    --cur-fg: #e2e8f0;
+    --modal-bg: rgba(0,0,0,.8);
+    --modal-content-bg: #1e293b;
+    --text-in-cell: #0f172a;
+}
+
+* { box-sizing: border-box; }
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: system-ui, -apple-system, sans-serif;
+    padding: 28px;
+    min-height: 100vh;
+    transition: background-color 0.3s, color 0.3s;
+}
+.container { width: 100%; max-width: 1450px; margin: 0 auto; }
+h1 { font-size: clamp(2rem, 3vw, 2.65rem); line-height: 1.15; margin: 0 0 7px; text-align: center; letter-spacing: -.04em; color: var(--fg); transition: color 0.3s; }
+#st { color: var(--mut); font-size: .95rem; margin-bottom: 18px; text-align: center; }
+.bar { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 auto 22px; justify-content: center; width: 100%; align-items: center; }
+
+/* Tombol & Select */
+button, select {
+    background: var(--btn-bg);
+    color: var(--btn-fg);
+    border: 1px solid var(--btn-border);
+    border-radius: 10px;
+    padding: 10px 17px;
+    font: inherit;
+    font-size: .9rem;
+    font-weight: 650;
+    cursor: pointer;
+    transition: .2s;
+    box-shadow: 0 2px 5px var(--shadow);
+}
+button:hover, select:hover {
+    background: var(--btn-hover);
+    border-color: var(--btn-hover-border);
+    transform: translateY(-1px);
+}
+select {
+    padding: 10px 35px 10px 15px;
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    background-repeat: no-repeat;
+    background-position: right 15px center;
+    background-size: 12px;
+    outline: none;
+}
+
+/* Ikon Panah Tema Terang (Base64) */
+select {
+    background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMiIgaGVpZ2h0PSIxMiIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9IiMyNDMyNDciIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cG9seWxpbmUgcG9pbnRzPSI2IDkgMTIgMTUgMTggOSI+PC9wb2x5bGluZT48L3N2Zz4=");
+}
+
+/* Ikon Panah Tema Gelap (Base64) */
+body.dark-theme select {
+    background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMiIgaGVpZ2h0PSIxMiIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9IiNlMmU4ZjAiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cG9seWxpbmUgcG9pbnRzPSI2IDkgMTIgMTUgMTggOSI+PC9wb2x5bGluZT48L3N2Zz4=");
+}
+
+.game-layout { display: grid; grid-template-columns: minmax(280px, .82fr) minmax(520px, 1.35fr); gap: 30px; align-items: start; }
+#cl { display: flex; flex-direction: column; gap: 24px; min-width: 0; text-align: left; }
+#cl h2 { font-size: 1.2rem; margin: 0 0 10px; color: var(--fg); text-align: left; padding-bottom: 9px; border-bottom: 2px solid var(--border-subtle); transition: color 0.3s, border-color 0.3s; }
+ol { margin: 0; padding: 0; list-style: none; font-size: .94rem; line-height: 1.25; }
+li { padding: 5px 8px; border-radius: 8px; cursor: pointer; line-height: 1.35; color: var(--fg); margin-bottom: 1px; transition: background .15s; }
+li:hover { background: var(--list-hover); }
+li b { display: inline-block; min-width: 2em; color: var(--mut); }
+li.on { background: var(--list-on); color: var(--list-on-fg); }
+li.d { color: var(--ok); }
+
+.board-area { min-width: 0; }
+#cur { min-height: 48px; background: var(--cur-bg); border: 1px solid var(--cur-border); border-left: 4px solid var(--sel); border-radius: 10px; padding: 12px 15px; margin-bottom: 14px; font-size: .95rem; color: var(--cur-fg); font-weight: 550; box-shadow: 0 2px 8px var(--shadow); transition: background 0.3s, color 0.3s, border-color 0.3s; }
+#g { overflow: auto; max-width: 100%; max-height: 78vh; width: 100%; background: transparent; padding: 0; box-shadow: none; border: none; }
+#grid { display: grid; width: max-content; background: var(--grid-bg); gap: 2px; padding: 2px; margin: 0 auto; border-radius: 6px; transition: background 0.3s; }
+
+/* Pengaturan Kotak */
+.c { width: var(--s); height: var(--s); position: relative; box-sizing: border-box; background: var(--block); transition: background 0.3s; }
+.c.f { background: var(--cell); color: var(--text-in-cell); transition: background 0.3s, color 0.3s; }
+.c .num { position: absolute; top: 2px; left: 3px; font-size: 10px; color: var(--mut); z-index: 2; font-weight: 700; }
+.c b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 19px; font-weight: 700; z-index: 1; }
+
+/* State Selected, Error, Done */
+.c.s { background: var(--sel) !important; color: #202938 !important; }
+.c.s .num { color: #202938; }
+.c.x b { color: var(--bad) !important; }
+.c.d b { color: var(--ok) !important; }
+
+#inp { position: fixed; left: 0; top: 0; width: 1px; height: 1px; opacity: 0; border: 0; padding: 0; }
+.modal { display: none; position: fixed; inset: 0; width: 100%; height: 100%; background: var(--modal-bg); z-index: 100; align-items: center; justify-content: center; backdrop-filter: blur(5px); transition: background 0.3s; }
+.modal.show { display: flex; animation: fadeIn .3s ease; }
+.modal-content { background: var(--modal-content-bg); padding: 30px; border-radius: 16px; text-align: center; max-width: min(480px, 90%); box-shadow: 0 15px 40px rgba(0,0,0,.2); border: 1px solid var(--border-subtle); transition: background 0.3s, border-color 0.3s; }
+.modal-content h2 { font-size: 2rem; margin: 0 0 10px; color: #d19a00; }
+.modal-content p { margin: 0 0 20px; color: var(--mut); font-size: 1.05rem; line-height: 1.5; }
+@keyframes fadeIn { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: scale(1); } }
+
+#themeToggle { font-size: 1.1rem; padding: 10px 14px; line-height: 1; }
+
+@media(max-width: 900px) {
+    body { padding: 22px 16px; }
+    .game-layout { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+    .board-area { grid-row: 1; }
+    #cl { grid-row: 2; display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    #g { max-height: 70vh; }
+}
+@media(max-width: 560px) {
+    :root { --s: 30px; }
+    body { padding: 18px 10px; }
+    h1 { font-size: 1.85rem; }
+    .bar { gap: 7px; margin-bottom: 17px; }
+    button, select { padding: 9px 11px; font-size: .82rem; }
+    select { padding-right: 30px; background-position: right 10px center; }
+    #cl { grid-template-columns: 1fr; }
+    #cl h2 { font-size: 1.08rem; }
+    #g { padding: 0; border-radius: 9px; }
+    .c b { font-size: 16px; }
+    #themeToggle { padding: 9px 11px; font-size: 1rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- LAYOUT UTAMA -->
+<div class="container">
+    <h1>Teka Teki Silang</h1>
+    <div id="st"></div>
+    <div class="bar">
+        <select id="categorySelect">
+            <option value="nasional">Nasional</option>
+            <option value="internasional">Internasional</option>
+        </select>
+        <button id="themeToggle" title="Ganti Tema">🌙</button>
+        <button id="btnGame">↻ Mulai Baru</button>
+        <button id="hb">✦ Bantu 1 Huruf</button>
+        <button id="rb">Lihat Jawaban</button>
+    </div>
+    <main class="game-layout">
+        <section id="cl" aria-label="Daftar pertanyaan">
+            <div id="ac"><h2>Mendatar</h2><ol id="dw"></ol></div>
+            <div id="dd"><h2>Menurun</h2><ol id="dn"></ol></div>
+        </section>
+        <section class="board-area" aria-label="Papan teka-teki silang">
+            <div id="cur">Ketuk kotak untuk mulai</div>
+            <div id="g"><div id="grid"></div></div>
+        </section>
+    </main>
+</div>
+
+<input id="inp" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false">
+
+<!-- Pop Up Modal -->
+<div id="winModal" class="modal">
+    <div class="modal-content">
+        <h2>🎉 Luar Biasa! 🎉</h2>
+        <p>Kamu berhasil menyelesaikan Teka-Teki Silang ini dengan sempurna!<br>Otakmu benar-benar encer!</p>
+        <button onclick="document.getElementById('winModal').classList.remove('show'); document.getElementById('btnGame').click();">Main Lagi</button>
+    </div>
+</div>
+
+<script>
+// BANK SOAL NASIONAL
+const bankNasional = [
+    {w:"KOMODO",cl:"Kadal raksasa endemik Indonesia"},
+    {w:"ORANGUTAN",cl:"Primata endemik Kalimantan dan Sumatra"},
+    {w:"CENDRAWASIH",cl:"Burung surga endemik Papua"},
+    {w:"BADAK",cl:"Hewan bercula endemik Ujung Kulon"},
+    {w:"ANOA",cl:"Kerbau kerdil endemik Sulawesi"},
+    {w:"KUCING",cl:"Hewan peliharaan yang suka mengeong"},
+    {w:"AYAM",cl:"Hewan unggas yang jantan berkokok di pagi hari"},
+    {w:"BEBEK",cl:"Hewan unggas yang suka berenang"},
+    {w:"SAPI",cl:"Hewan ternak penghasil susu dan daging"},
+    {w:"KERBAU",cl:"Hewan bertanduk yang sering membajak sawah"},
+    {w:"GAJAH",cl:"Hewan besar yang memiliki belalai"},
+    {w:"INDONESIA",cl:"Negara kepulauan di Asia Tenggara"},
+    {w:"JAKARTA",cl:"Ibu kota negara Indonesia"},
+    {w:"BANDUNG",cl:"Kota yang dijuluki Paris van Java"},
+    {w:"SURABAYA",cl:"Ibu kota provinsi Jawa Timur"},
+    {w:"BOROBUDUR",cl:"Candi Buddha terbesar di dunia di Jawa Tengah"},
+    {w:"RAJAAMPAT",cl:"Kepulauan dengan keindahan bawah laut di Papua Barat"},
+    {w:"GUNUNG",cl:"Bukit yang sangat besar dan tinggi"},
+    {w:"SUNGAI",cl:"Aliran air alami menuju ke laut"},
+    {w:"LAUT",cl:"Kumpulan air asin yang luas"},
+    {w:"DANAU",cl:"Kumpulan air tawar yang dikelilingi daratan"},
+    {w:"HUTAN",cl:"Kawasan yang ditumbuhi pepohonan lebat"},
+    {w:"POHON",cl:"Tumbuhan berkayu yang memiliki batang dan dahan"},
+    {w:"BUNGA",cl:"Bagian tumbuhan yang indah dan berwarna-warni"},
+    {w:"DAUN",cl:"Bagian tumbuhan yang biasanya berwarna hijau"},
+    {w:"AIR",cl:"Zat cair yang sangat penting bagi kehidupan"},
+    {w:"GARUDA",cl:"Lambang negara Indonesia"},
+    {w:"MERAH",cl:"Warna bagian atas bendera Indonesia"},
+    {w:"PUTIH",cl:"Warna bagian bawah bendera Indonesia"},
+    {w:"BATIK",cl:"Kain bercorak warisan budaya Indonesia"},
+    {w:"PANCASILA",cl:"Dasar negara Indonesia"},
+    {w:"KETUPAT",cl:"Makanan khas Lebaran dari beras dibungkus anyaman janur"},
+    {w:"NASI",cl:"Makanan pokok orang Indonesia"},
+    {w:"PADI",cl:"Tanaman penghasil beras"},
+    {w:"JAGUNG",cl:"Tanaman pangan berbentuk tongkol"},
+    {w:"ROTI",cl:"Makanan yang terbuat dari tepung terigu"},
+    {w:"GULA",cl:"Bahan pemanis makanan"},
+    {w:"GARAM",cl:"Bumbu dapur berasa asin"},
+    {w:"BAMBU",cl:"Tumbuhan berongga yang sering dijadikan tongkat"},
+    {w:"ANGKLUNG",cl:"Alat musik tradisional dari Jawa Barat"}
+];
+
+// BANK SOAL INTERNASIONAL
+const bankInternasional = [
+    {w:"SINGA",cl:"Hewan buas yang dijuluki raja hutan"},
+    {w:"HARIMAU",cl:"Kucing besar dengan loreng di kulitnya"},
+    {w:"BERUANG",cl:"Hewan buas berbulu tebal yang suka madu"},
+    {w:"KOALA",cl:"Hewan khas Australia yang suka tidur di pohon"},
+    {w:"KANGGURU",cl:"Hewan Australia yang melompat dengan kaki belakang"},
+    {w:"ZEBRA",cl:"Hewan Afrika dengan kulit loreng hitam putih"},
+    {w:"JERAPAH",cl:"Hewan Afrika berleher sangat panjang"},
+    {w:"PAUS",cl:"Mamalia terbesar yang hidup di laut"},
+    {w:"HIU",cl:"Ikan buas yang bergigi tajam"},
+    {w:"IKAN",cl:"Hewan yang hidup di air dan bernapas dengan insang"},
+    {w:"ELANG",cl:"Burung buas yang terbang tinggi"},
+    {w:"PINGUIN",cl:"Burung yang tidak bisa terbang dan hidup di kutub selatan"},
+    {w:"ASIA",cl:"Benua terbesar di dunia"},
+    {w:"EROPA",cl:"Benua tempat negara Prancis dan Jerman"},
+    {w:"AFRIKA",cl:"Benua dengan gurun Sahara yang luas"},
+    {w:"AMERIKA",cl:"Benua tempat negara Paman Sam"},
+    {w:"AUSTRALIA",cl:"Benua sekaligus negara yang memiliki hewan kangguru"},
+    {w:"MESIR",cl:"Negara di Afrika yang terkenal dengan piramida"},
+    {w:"JEPANG",cl:"Negara di Asia Timur yang terkenal dengan bunga sakura"},
+    {w:"BULAN",cl:"Satelit alami yang mengelilingi Bumi"},
+    {w:"MATAHARI",cl:"Bintang di pusat tata surya kita"},
+    {w:"BINTANG",cl:"Benda langit yang memancarkan cahaya di malam hari"},
+    {w:"AWAN",cl:"Kumpulan uap air di langit"},
+    {w:"HUJAN",cl:"Air yang jatuh dari langit"},
+    {w:"SALJU",cl:"Kristal es yang jatuh dari awan di daerah dingin"},
+    {w:"PELANGI",cl:"Fenomena optik berupa busur warna di langit setelah hujan"},
+    {w:"PESAWAT",cl:"Kendaraan yang bisa terbang di udara"},
+    {w:"KAPAL",cl:"Kendaraan besar yang berlayar di laut"},
+    {w:"KERETA",cl:"Kendaraan yang berjalan di atas rel"},
+    {w:"MOBIL",cl:"Kendaraan bermotor roda empat"},
+    {w:"SEPEDA",cl:"Kendaraan roda dua yang digerakkan pedal"},
+    {w:"MOTOR",cl:"Kendaraan roda dua bermesin"},
+    {w:"JAM",cl:"Alat penunjuk waktu"},
+    {w:"LAMPU",cl:"Alat penerangan"},
+    {w:"BUKU",cl:"Lembaran kertas berjilid untuk dibaca"},
+    {w:"PENSIL",cl:"Alat tulis berbahan kayu dan grafit"},
+    {w:"MEJA",cl:"Perabotan untuk menulis atau meletakkan barang"},
+    {w:"KURSI",cl:"Perabotan untuk duduk"},
+    {w:"RUMAH",cl:"Bangunan untuk tempat tinggal"},
+    {w:"PINTU",cl:"Jalan masuk ke dalam ruangan"},
+    {w:"JENDELA",cl:"Tempat masuknya cahaya di rumah"}
+];
+
+const N=25, s=id=>document.getElementById(id);
+let W, L, U, E, NB, act, dir=0, cur={r:0,c:0}, isWin=false;
+let currentBank = bankNasional;
+
+const sh=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+
+// --- LOGIKA TEMA ---
+function initTheme() {
+    const savedTheme = localStorage.getItem('tts_theme');
+    if (savedTheme === 'dark') {
+        document.body.classList.add('dark-theme');
+        s("themeToggle").textContent = '☀️';
+    } else {
+        document.body.classList.remove('dark-theme');
+        s("themeToggle").textContent = '🌙';
+    }
+}
+
+s("themeToggle").onclick = () => {
+    const isDark = document.body.classList.toggle('dark-theme');
+    localStorage.setItem('tts_theme', isDark ? 'dark' : 'light');
+    s("themeToggle").textContent = isDark ? '☀️' : '🌙';
+};
+
+// --- LOGIKA TTS ---
+function canPlace(grid, word, r, c, d) {
+    const len = word.length;
+    const dr = d === 1 ? 1 : 0;
+    const dc = d === 0 ? 1 : 0;
+
+    if (r < 0 || c < 0 || r + dr * len > N || c + dc * len > N) return 0;
+    if (r - dr >= 0 && c - dc >= 0 && grid[r - dr][c - dc]) return 0;
+    if (r + dr * len < N && c + dc * len < N && grid[r + dr * len][c + dc * len]) return 0;
+
+    let crosses = 0;
+    for (let i = 0; i < len; i++) {
+        const currR = r + dr * i;
+        const currC = c + dc * i;
+        const cell = grid[currR][currC];
+
+        if (cell) {
+            if (cell !== word[i]) return 0;
+            crosses++;
+        } else {
+            if (d === 1) {
+                if (currC > 0 && grid[currR][currC - 1]) return 0;
+                if (currC < N - 1 && grid[currR][currC + 1]) return 0;
+            } else {
+                if (currR > 0 && grid[currR - 1][currC]) return 0;
+                if (currR < N - 1 && grid[currR + 1][currC]) return 0;
+            }
+        }
+    }
+    return crosses;
+}
+
+function generate(bank) {
+    let bestGrid = null;
+    let bestWords = [];
+    let bestScore = -1;
+
+    for (let attempt = 0; attempt < 100; attempt++) {
+        let tempL = Array.from({length:N}, ()=>Array(N).fill(""));
+        let tempWords = [];
+        let shuffled = sh(bank.slice());
+        let acrossCount = 0;
+        let downCount = 0;
+
+        let w0 = shuffled[0];
+        let d0 = Math.random() > 0.5 ? 0 : 1;
+        let r0 = Math.floor(N/2), c0 = Math.floor(N/2);
+        
+        if (d0 === 0) c0 -= Math.floor(w0.w.length/2);
+        else r0 -= Math.floor(w0.w.length/2);
+
+        tempWords.push({...w0, r: r0, c: c0, d: d0});
+        for(let i=0; i<w0.w.length; i++) tempL[r0+(d0?i:0)][c0+(d0?0:i)] = w0.w[i];
+        if (d0 === 0) acrossCount++; else downCount++;
+
+        for (let i = 1; i < shuffled.length; i++) {
+            if (acrossCount >= 10 && downCount >= 10) break;
+
+            let item = shuffled[i];
+            let word = item.w;
+            let validPlacements = [];
+
+            for (let r = 0; r < N; r++) {
+                for (let c = 0; c < N; c++) {
+                    if (tempL[r][c]) {
+                        for (let j = 0; j < word.length; j++) {
+                            if (word[j] === tempL[r][c]) {
+                                if (acrossCount < 10 && canPlace(tempL, word, r, c - j, 0)) 
+                                    validPlacements.push({r: r, c: c - j, d: 0});
+                                if (downCount < 10 && canPlace(tempL, word, r - j, c, 1)) 
+                                    validPlacements.push({r: r - j, c: c, d: 1});
+                            }
+                        }
+                    }
+                }
+            }
+
+            if (validPlacements.length > 0) {
+                let p = validPlacements[Math.floor(Math.random() * validPlacements.length)];
+                tempWords.push({...item, r: p.r, c: p.c, d: p.d});
+                for (let k = 0; k < word.length; k++) {
+                    tempL[p.r + (p.d===1?k:0)][p.c + (p.d===0?k:0)] = word[k];
+                }
+                if (p.d === 0) acrossCount++; else downCount++;
+            }
+        }
+
+        let score = tempWords.length;
+        if (acrossCount === 10 && downCount === 10) score += 100;
+
+        if (score > bestScore) {
+            bestScore = score;
+            bestWords = tempWords;
+            bestGrid = tempL;
+        }
+    }
+    return {words: bestWords, grid: bestGrid};
+}
+
+function build(){
+    isWin = false;
+    s("winModal").classList.remove("show");
+    
+    const selectedTheme = s("categorySelect").value;
+    currentBank = selectedTheme === 'nasional' ? bankNasional : bankInternasional;
+
+    const result = generate(currentBank);
+    W = result.words;
+    L = result.grid;
+    
+    W.sort((a,b)=>a.r-b.r || a.c-b.c);
+    U = Array.from({length:N}, ()=>Array(N).fill(""));
+    NB = Array.from({length:N}, ()=>Array(N).fill(0));
+
+    let num = 0;
+    for(const wObj of W){
+        const cells = [];
+        for(let i=0; i<wObj.w.length; i++){
+            const r = wObj.r + i*wObj.d;
+            const c = wObj.c + i*(1-wObj.d);
+            cells.push([r,c]);
+            if(i===0) {
+                if(NB[r][c] === 0) NB[r][c] = ++num;
+                wObj.n = NB[r][c];
+            }
+        }
+        wObj.cells = cells;
+    }
+
+    const d = s("grid");
+    d.innerHTML = "";
+    d.style.gridTemplateColumns = `repeat(${N}, var(--s))`;
+    E = [];
+
+    for(let r=0; r<N; r++){
+        E.push([]);
+        for(let c=0; c<N; c++){
+            const e = document.createElement("div");
+            e.className = "c";
+            if(L[r][c]){
+                e.classList.add("f");
+                e.innerHTML = `<span class="num">${NB[r][c] || ''}</span><b></b>`;
+                e.onclick = () => sel(r, c, 1);
+            }
+            d.appendChild(e);
+            E[r].push(e);
+        }
+    }
+
+    for(const [id, dd] of [["dn",1], ["dw",0]]){
+        const ol = s(id);
+        ol.innerHTML = "";
+        for(const wObj of W.filter(x=>x.d===dd)){
+            const li = document.createElement("li");
+            li.innerHTML = `<b>${wObj.n}.</b> ${wObj.cl} (${wObj.w.length})`;
+            li.onclick = () => { dir = wObj.d; sel(wObj.r, wObj.c, 0) };
+            ol.appendChild(li);
+        }
+    }
+    
+    if(W.length > 0){
+        act = W[0];
+        cur = {r: W[0].r, c: W[0].c, d: W[0].d};
+        dir = W[0].d;
+        draw();
+    }
+}
+
+function sel(r, c, focus){
+    const found = W.find(w => w.cells.some(x => x[0]===r && x[1]===c));
+    if(!found) return;
+    
+    if(cur.r === r && cur.c === c) {
+        dir = 1 - dir; 
+    } else {
+        dir = found.d;
+    }
+    
+    const currentWord = W.find(w => w.d === dir && w.cells.some(x => x[0]===r && x[1]===c));
+    if(currentWord) act = currentWord;
+    else { dir = found.d; act = found; }
+    
+    cur = {r, c, d: dir};
+    draw();
+    
+    if(focus) s("inp").focus({preventScroll:true});
+}
+
+function draw(){
+    let ok = 0, tot = 0;
+    
+    for(let r=0; r<N; r++){
+        for(let c=0; c<N; c++){
+            if(!L[r][c]) continue;
+            tot++;
+            const e = E[r][c];
+            const b = e.querySelector("b");
+            
+            if(U[r][c]) {
+                b.textContent = U[r][c];
+                if(U[r][c] === L[r][c]) ok++;
+            } else {
+                b.textContent = "";
+            }
+            
+            e.classList.toggle("s", cur.r===r && cur.c===c);
+            e.classList.toggle("x", !!U[r][c] && U[r][c]!==L[r][c]);
+            
+            const isComplete = act.cells.every(x => U[x[0]][x[1]] === L[x[0]][x[1]]);
+            if(isComplete && act.cells.some(x => x[0]===r && x[1]===c)) {
+                e.classList.add("d");
+            } else {
+                e.classList.remove("d");
+            }
+        }
+    }
+
+    if(act) s("cur").innerHTML = `<b>${act.n} ${act.d===1?'Menurun':'Mendatar'}:</b> ${act.cl} (${act.w.length} huruf)`;
+    s("st").innerHTML = `Kemajuan: ${ok}/${tot} kotak benar`;
+
+    if (ok === tot && tot > 0 && !isWin) {
+        isWin = true;
+        setTimeout(() => {
+            s("winModal").classList.add("show");
+        }, 300);
+    }
+}
+
+function typ(ch){
+    if(isWin) return;
+    U[cur.r][cur.c] = ch;
+    
+    const i = act.cells.findIndex(x => x[0] === cur.r && x[1] === cur.c);
+    if (i >= 0 && i < act.cells.length - 1) {
+        const n = act.cells[i+1];
+        cur = {r: n[0], c: n[1], d: dir};
+    }
+    draw();
+}
+
+function mv(dr, dc){
+    let r = cur.r + dr, c = cur.c + dc;
+    while(r>=0 && r<N && c>=0 && c<N && !L[r][c]){
+        if(dr) r+=dr; else c+=dc;
+    }
+    if(r>=0 && r<N && c>=0 && c<N) sel(r, c, 0);
+}
+
+s("inp").addEventListener("keydown", e => {
+    const m = {ArrowUp:[-1,0], ArrowDown:[1,0], ArrowLeft:[0,-1], ArrowRight:[0,1]}[e.key];
+    if(m){
+        e.preventDefault();
+        mv(...m);
+    } else if(e.key === "Backspace"){
+        e.preventDefault();
+        if(U[cur.r][cur.c]){
+            U[cur.r][cur.c] = "";
+            draw();
+        } else {
+            const i = act.cells.findIndex(x => x[0]===cur.r && x[1]===cur.c);
+            if(i > 0){
+                const n = act.cells[i-1];
+                cur = {r: n[0], c: n[1], d: dir};
+                U[n[0]][n[1]] = "";
+                draw();
+            }
+        }
+    } else if(e.key === "Tab"){
+        e.preventDefault();
+        const i = W.indexOf(act);
+        act = W[(i+1)%W.length];
+        cur = {r: act.r, c: act.c, d: act.d};
+        dir = act.d;
+        draw();
+    } else if(/^[a-zA-Z]$/.test(e.key)){
+        e.preventDefault();
+        typ(e.key.toUpperCase());
+    }
+});
+
+s("inp").addEventListener("input", () => {
+    const v = inp.value.replace(/[^a-zA-Z]/g,"").toUpperCase();
+    if(v) typ(v.slice(-1).toUpperCase());
+    inp.value = "";
+});
+
+s("btnGame").onclick = build;
+s("categorySelect").onchange = build;
+
+s("hb").onclick = () => {
+    if(!act || isWin) return;
+    const emptyCells = act.cells.filter(x => !U[x[0]][x[1]]);
+    if(emptyCells.length > 0) {
+        const randomCell = emptyCells[Math.floor(Math.random() * emptyCells.length)];
+        U[randomCell[0]][randomCell[1]] = L[randomCell[0]][randomCell[1]];
+        draw();
+    }
+};
+
+s("rb").onclick = () => {
+    if(isWin) return;
+    U = L.map(r => r.slice());
+    draw();
+};
+
+// Jalankan inisialisasi
+initTheme();
+build();
+</script>
+</body>
+</html>
